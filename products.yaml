@@ -4,9 +4,13 @@
 # ---------------------------------------------------------------------------
 
 products:
-  Apple AirPods Pro 3: 140
-  Apple Watch Series 8: 200
-  Amazon Echo Show 15: 69.99
+  - Apple AirPods Pro 3: 140
+  - Apple Watch Series 8: 200
+  - Amazon Echo Show 15: 69.99
+  - name: Orville Popcorn Kernels 8 lb
+    target_price: 10.99                      # alert when under $11
+    search: Orville Redenbacher popcorn kernels 8 lb
+    keywords: orville kernel 8               # titles say "Popcorn" or "Popping Corn", "8 lb" or "8lb"
 
 
 # ---------------------------------------------------------------------------
