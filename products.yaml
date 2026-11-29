@@ -12,6 +12,20 @@ products:
     search: Orville Redenbacher popcorn kernels 8 lb
     keywords: orville 8                      # titles vary: "Popcorn Kernels, 8 lb" / "Popping Corn, 8 lbs"
     exclude: [microwave, count, pack, oz, refurbished, renewed, used, open box]
+  - name: Popcorn Maker 8 cup
+    target_price: 19.99                      # alert when under $20
+    min_valid_price: 5                       # cheap makers are fine (default would skip under $10)
+    search: popcorn maker 8 cup
+    keywords: popcorn 8 cup                # "popcorn maker", "popcorn popper", "popcorn machine" all match
+    exclude: [bowl, bowls, kernel, kernels, seasoning, salt, coconut oil, popping oil, bag, bags, bucket, scoop, cart,
+              refurbished, renewed, used, open box]
+  - name: Popcorn Maker 16 cup
+    target_price: 19.99                      # alert when under $20
+    min_valid_price: 5                       # cheap makers are fine (default would skip under $10)
+    search: popcorn maker 16 cup
+    keywords: popcorn 16 cup                # "popcorn maker", "popcorn popper", "popcorn machine" all match
+    exclude: [bowl, bowls, kernel, kernels, seasoning, salt, coconut oil, popping oil, bag, bags, bucket, scoop, cart,
+              refurbished, renewed, used, open box]
 
 
 # ---------------------------------------------------------------------------
