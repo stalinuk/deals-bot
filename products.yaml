@@ -19,7 +19,6 @@ products:
     require_in_stock: true                   # alert only when it can actually be bought
     min_valid_price: 50                      # still alert if it drops under $100
     stores:
-      - https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-Cellular-42mm-Jet-Black-Aluminum-Case-with-Black-Sport-Band-S-M/17773074002
       - https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-Cellular-42mm-Jet-Black-Aluminum-Case-with-Black-Sport-Band-M-L/17781321311
   - name: Popcorn Maker 8 cup
     target_price: 19.99                      # alert when under $20

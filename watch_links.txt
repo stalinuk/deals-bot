@@ -1,0 +1,18 @@
+# WATCH LIST BY LINK
+#
+# One product per line:   link   price
+# You get a phone alert when that exact item is in stock at that price or less.
+# Works with any store link the bot can read (Walmart, Target and Costco work best).
+#
+# Refurbished / restored / used listings are skipped. To allow them for one
+# link, add the word  any  at the end of its line.
+# To pause a line, put a # in front of it.
+
+# Apple Watch Series 11, GPS + Cellular, 42mm, Jet Black, S/M
+https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-Cellular-42mm-Jet-Black-Aluminum-Case-with-Black-Sport-Band-S-M/17773074002 200
+
+# Apple Watch Series 11, GPS, 42mm, Silver / Purple Fog, S/M
+https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-with-Purple-Fog-Sport-Band-S-M/17805162261 200
+
+# Apple Watch Series 11, GPS + Cellular, 46mm, Silver / Purple Fog, S/M (new)
+https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-with-Purple-Fog-Sport-Band-S-M/17836156893?baseItemId=17805162261&conditionCode=1&conditionCode=6&conditionGroupCode=1 250

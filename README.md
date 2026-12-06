@@ -27,6 +27,17 @@ products:
   Apple Watch Series 8: 200
 ```
 
+**To watch one exact item,** add its link and your price to
+[watch_links.txt](watch_links.txt), one per line:
+
+```
+https://www.walmart.com/ip/.../17773074002 200
+```
+
+You get an alert when that item is in stock at that price or less. Refurbished and used
+listings are skipped unless you add the word `any` to the line. Slickdeals alerts are set
+up in `products.yaml` and work as before.
+
 **Store links are handled in the backend.** You never paste links. The bot gets them
 from two places:
 

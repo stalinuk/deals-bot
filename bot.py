@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -21,9 +22,10 @@ import yaml
 import discount_watch
 import link_finder
 import notifier
-from matching import DEFAULT_EXCLUDE, keyword_patterns, title_matches
+from matching import CONDITION_WORDS, DEFAULT_EXCLUDE, keyword_patterns, title_matches
 import slickdeals
 import store_search
+import watch_links
 from scrapers import PriceResult, get_price, store_name
 
 ROOT = Path(__file__).resolve().parent
@@ -129,7 +131,14 @@ def handle_result(
         return f"ERROR  {result.error}"
 
     item["fails"] = 0
-    if result.title and not title_matches(
+    name = product["name"]
+    if product.get("exact_link"):  # the user chose this page, so only check its condition
+        if result.title:
+            name = result.title.removesuffix(" - Walmart.com")[:90]
+            used = [w for w in CONDITION_WORDS if re.search(rf"\b{re.escape(w)}\b", result.title.lower())]
+            if used and not product.get("any_condition"):
+                return f"{money(result.price)}  skipped (page shows a {used[0]} item)"
+    elif result.title and not title_matches(
         result.title,
         keyword_patterns(product.get("keywords") or product.get("search") or product["name"]),
         product.get("exclude") or DEFAULT_EXCLUDE,
@@ -174,7 +183,7 @@ def handle_result(
         stock,
     ]
     restocked = item.get("was_out_of_stock") and result.in_stock is True
-    title = f"{'Back in stock' if restocked else 'Price drop'}: {product['name']} {money(result.price)}"
+    title = f"{'Back in stock' if restocked else 'Price drop'}: {name} {money(result.price)}"
     if dry_run:
         return f"{money(result.price)}  DEAL (dry run - would notify)"
     sent = notifier.send(
@@ -344,6 +353,7 @@ def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings,
 
 def run_once(config_path: Path, state_path: Path, dry_run: bool) -> int:
     settings, products = load_config(config_path)
+    products += watch_links.load(config_path.parent / "watch_links.txt")
     state = load_state(state_path)
     if not products and not (
         settings.get("discount_watch") or settings.get("hot_deals") or settings.get("category_watch")
@@ -354,6 +364,8 @@ def run_once(config_path: Path, state_path: Path, dry_run: bool) -> int:
     # add backend links: product_links.yaml + automatically discovered links
     seed = link_finder.load_seed_links(ROOT / "product_links.yaml")
     for p in products:
+        if p.get("exact_link"):
+            continue
         have = {s["url"] for s in p["stores"]}
         extra = list(seed.get(p["name"].strip().lower(), []))
         extra += link_finder.discovered_links(p, state)
