@@ -151,6 +151,10 @@ def handle_result(
         return f"{money(result.price)}  (target {money(target)})"
 
     if product.get("require_in_stock") and result.in_stock is False:
+        # forget the last alert so the item alerts again as soon as it is restocked
+        item.pop("alerted_price", None)
+        item.pop("alerted_at", None)
+        item["was_out_of_stock"] = True
         return f"{money(result.price)}  DEAL but out of stock - no alert"
 
     alerted_price = item.get("alerted_price")
@@ -169,7 +173,8 @@ def handle_result(
         f"Previous price: {money(previous)}" if previous and previous != result.price else None,
         stock,
     ]
-    title = f"Price drop: {product['name']} {money(result.price)}"
+    restocked = item.get("was_out_of_stock") and result.in_stock is True
+    title = f"{'Back in stock' if restocked else 'Price drop'}: {product['name']} {money(result.price)}"
     if dry_run:
         return f"{money(result.price)}  DEAL (dry run - would notify)"
     sent = notifier.send(
@@ -183,6 +188,7 @@ def handle_result(
     )
     if sent:
         item["alerted_price"] = result.price
+        item.pop("was_out_of_stock", None)
         item["alerted_at"] = now().isoformat(timespec="seconds")
         return f"{money(result.price)}  DEAL -> notification sent"
     return f"{money(result.price)}  DEAL -> notification FAILED"

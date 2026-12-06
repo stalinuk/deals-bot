@@ -277,7 +277,12 @@ def walmart(soup: BeautifulSoup, html: str):
         data = json.loads(tag.string or "")
     except Exception:
         return None
-    product = _find_key(data, "product") or {}
+    # The item itself lives at this fixed path; other "product" keys on the page are
+    # modules/ads, so a plain key search can miss the stock status.
+    node = data
+    for part in ("props", "pageProps", "initialData", "data", "product"):
+        node = node.get(part) if isinstance(node, dict) else None
+    product = node or _find_key(data, "product") or {}
     price_info = _find_key(product, "priceInfo") or _find_key(data, "priceInfo") or {}
     current = price_info.get("currentPrice") if isinstance(price_info, dict) else None
     price = parse_price(current.get("price")) if isinstance(current, dict) else None
