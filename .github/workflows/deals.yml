@@ -2,7 +2,7 @@ name: Deal checker
 
 on:
   schedule:
-    - cron: "*/15 * * * *"  # every 15 minutes (GitHub may delay scheduled runs at busy times)
+    - cron: "17 * * * *"    # hourly, at :17 (GitHub may delay or skip scheduled runs)
   workflow_dispatch:         # lets you click "Run workflow" manually
     inputs:
       test_notify:
@@ -32,7 +32,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       # state.json remembers what was already alerted, so you aren't
-      # notified about the same deal every 15 minutes.
+      # notified about the same deal on every run.
       - name: Restore state
         uses: actions/cache/restore@v4
         with:

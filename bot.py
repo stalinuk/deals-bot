@@ -31,7 +31,7 @@ DEFAULT_SETTINGS = {
     "ntfy_server": "https://ntfy.sh",
     "realert_hours": 12,      # repeat the alert for an unchanged deal after N hours (0 = never)
     "notify_errors": True,    # warn (low priority) when a store keeps failing
-    "error_alert_after": 12,  # consecutive failed checks before warning (12 x 15 min = 3 h)
+    "error_alert_after": 12,  # consecutive failed checks before warning (about 12 h when run hourly)
     "max_workers": 8,
     "search_stores": ["Walmart", "Target"],  # stores searched by product name
     "discount_watch": None,   # e.g. {"brand": "Apple", "min_discount": 50}
