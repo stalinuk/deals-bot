@@ -353,7 +353,8 @@ def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings,
 
 def run_once(config_path: Path, state_path: Path, dry_run: bool) -> int:
     settings, products = load_config(config_path)
-    products += watch_links.load(config_path.parent / "watch_links.txt")
+    # links first: they are the items the user picked exactly
+    products = watch_links.load(config_path.parent / "watch_links.txt") + products
     state = load_state(state_path)
     if not products and not (
         settings.get("discount_watch") or settings.get("hot_deals") or settings.get("category_watch")

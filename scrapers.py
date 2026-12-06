@@ -15,6 +15,7 @@ import json
 import os
 import random
 import re
+import threading
 import time
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -24,6 +25,7 @@ from curl_cffi import requests
 
 TIMEOUT = 25
 RETRIES = 2
+PAUSE = 2.0  # seconds between two requests to the same store
 
 HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -105,7 +107,23 @@ def _stock_from_text(value) -> bool | None:
     return None
 
 
+_host_locks: dict[str, threading.Lock] = {}
+_locks_guard = threading.Lock()
+
+
 def fetch(url: str, *, json_response: bool = False):
+    """Fetch a page, sending each store only one request at a time."""
+    host = urlparse(url).netloc.lower()
+    with _locks_guard:
+        lock = _host_locks.setdefault(host, threading.Lock())
+    with lock:
+        try:
+            return _fetch(url, json_response=json_response)
+        finally:
+            time.sleep(PAUSE)
+
+
+def _fetch(url: str, *, json_response: bool = False):
     last_exc: Exception | None = None
     for attempt in range(RETRIES):
         try:
@@ -127,6 +145,8 @@ def fetch(url: str, *, json_response: bool = False):
             if any(m in head for m in BLOCK_MARKERS):
                 raise BlockedError("captcha / bot-check page")
             return html
+        except BlockedError:
+            raise  # the store said no - don't ask again right away
         except Exception as exc:
             last_exc = exc
             if attempt + 1 < RETRIES:
