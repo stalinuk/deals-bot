@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -245,11 +246,23 @@ def find_walmart_deals(cfg: dict) -> list[DiscountDeal]:
     global last_scanned, walmart_debug
     last_scanned = 0
     seen, result, errors, with_was, sample = set(), [], [], 0, None
-    for query in cfg.get("walmart_queries") or WALMART_QUERIES:
+    # Walmart blocks bots that search a lot, so do a few searches per run: the first query
+    # (Apple Watch) every run, the others in rotation (each one about every hour).
+    queries = list(cfg.get("walmart_queries") or WALMART_QUERIES)
+    per_run = max(1, int(cfg.get("walmart_searches_per_run", 3)))
+    rest = queries[1:]
+    if rest and per_run > 1:
+        start = (int(time.time()) // 900) * (per_run - 1) % len(rest)
+        queries = [queries[0]] + [rest[(start + i) % len(rest)] for i in range(min(per_run - 1, len(rest)))]
+    else:
+        queries = queries[:1]
+    for query in queries:
         try:
             items = store_search.walmart_items(query)
         except Exception as exc:
             errors.append(f"{query}: {type(exc).__name__}: {str(exc)[:80]}")
+            if "captcha" in str(exc).lower() or "bot" in str(exc).lower():
+                break  # blocked: more searches now would only make it worse
             continue
         for it in items:
             if it["url"] in seen:
@@ -269,10 +282,10 @@ def find_walmart_deals(cfg: dict) -> list[DiscountDeal]:
                 title = f"{it['name'][:110]} - Walmart ${it['price']:,.2f} (was ${it['was']:,.2f})"
                 # id includes the price, so a further drop alerts again
                 result.append(DiscountDeal(f"{it['url']}|{it['price']}", title, it["url"], it["price"], pct))
-    walmart_debug = f"{with_was} listing(s) showed a was-price"
+    walmart_debug = f"searched {', '.join(queries)}; {with_was} listing(s) showed a was-price"
     if errors:
         walmart_debug += f"; {len(errors)} search(es) failed: {errors[0]}"
-        if len(errors) == len(cfg.get("walmart_queries") or WALMART_QUERIES):
+        if not last_scanned:
             raise RuntimeError(walmart_debug)
     if last_scanned and not with_was and sample:
         walmart_debug += f"; sample priceInfo: {json.dumps(sample)[:300]}"
