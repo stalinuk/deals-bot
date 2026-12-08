@@ -255,6 +255,12 @@ def check_discount_watch(settings: dict, state: dict, dry_run: bool) -> None:
             int(brand_cfg.get("min_discount", 50)), lambda: discount_watch.find_deals(brand_cfg),
             brand_cfg, settings, state, dry_run,
         )
+        if brand_cfg.get("walmart", True) is not False:
+            _alert_posts(
+                f"Any {brand} product at Walmart", f"discount:{brand}:walmart", f"{brand} @ Walmart",
+                int(brand_cfg.get("min_discount", 50)), lambda: discount_watch.find_walmart_deals(brand_cfg),
+                brand_cfg, settings, state, dry_run, source="Walmart",
+            )
     hot_cfg = settings.get("hot_deals")
     if hot_cfg and hot_cfg.get("enabled", True) is not False:
         _alert_posts(
@@ -274,11 +280,13 @@ def check_discount_watch(settings: dict, state: dict, dry_run: bool) -> None:
         )
 
 
-def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings, state, dry_run) -> None:
-    label = f"{'Slickdeals':<12}"
+def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings, state, dry_run,
+                 source="Slickdeals") -> None:
+    label = f"{source:<12}"
     seen = state.setdefault("slickdeals", {}).setdefault(state_key, [])
     extra = " or FREE" if state_key == "hot_deals" and cfg.get("include_free", True) else ""
-    print(f"\n{heading}  (Slickdeals posts >= {min_pct}% off{extra})")
+    what = "listings vs. Walmart's was-price" if source == "Walmart" else "posts"
+    print(f"\n{heading}  ({source} {what} >= {min_pct}% off{extra})")
     try:
         deals = finder()
     except Exception as exc:
@@ -286,7 +294,10 @@ def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings,
         return
     new = [d for d in deals if d.id not in seen]
     if not new:
-        print(f"  {label} {discount_watch.last_scanned} post(s) scanned, {len(deals)} matching, none new")
+        print(f"  {label} {discount_watch.last_scanned} {'listing' if source == 'Walmart' else 'post'}(s) "
+              f"scanned, {len(deals)} matching, none new")
+        if source == "Walmart":
+            print(f"  {label} {discount_watch.walmart_debug}")
         return
     new.sort(key=lambda d: -d.discount)
 
@@ -294,7 +305,7 @@ def _alert_posts(heading, state_key, label_name, min_pct, finder, cfg, settings,
         return "FREE" if d.free else f"{d.discount}% off {money(d.price)}"
 
     for d in new:
-        print(f"  {label} {tag(d)}  NEW POST: {d.title[:90]}")
+        print(f"  {label} {tag(d)}  NEW {'DEAL' if source == 'Walmart' else 'POST'}: {d.title[:90]}")
     # 3 deals per notification (ntfy's button limit), one numbered button per deal
     size = notifier.MAX_BUTTONS
     chunks = [new[i:i + size] for i in range(0, len(new), size)]

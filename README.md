@@ -89,6 +89,15 @@ used, open-box, and case/cover posts are skipped. Amounts like "$100 off" or "$2
 card" aren't counted as the price. Turn it on per product with the `slickdeals:` block in
 `products.yaml`.
 
+### Apple 50%+ off at Walmart
+
+The "any Apple product 50% off" watch also searches **Walmart directly** every 15 minutes
+(Apple Watch, AirPods, iPad, MacBook, iPhone, Apple Pencil, AirTag, Apple TV, HomePod, iMac).
+When a new Apple listing's price is at least 50% below the crossed-out "was" price Walmart shows,
+e.g. "Now $124.75, was $499.00", you get a push with a button to open it. Third-party
+accessories, refurbished/restored, and out-of-stock listings are skipped. A further price
+drop on the same listing alerts again. Set `walmart: false` under `discount_watch` to turn it off.
+
 ### Category watch (e.g. any 55" height-adjustable table at 50% off)
 
 `category_watch` in `products.yaml` alerts you about **any** product in a category, not

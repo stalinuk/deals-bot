@@ -44,6 +44,8 @@ settings:
     brand: Apple
     min_discount: 50                 # percent off
     queries: [Apple, AirPods, iPad, MacBook, iPhone]
+    walmart: true                    # also search Walmart directly every 15 min and alert when the
+                                     # price is 50%+ below Walmart's crossed-out "was" price
 
   # Alert for ANY product in a category posted on Slickdeals at 50% off or more.
   # A post must show the size (55", 55 in, 55x24, 140 cm...) and one phrase

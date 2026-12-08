@@ -37,13 +37,31 @@ def _find_all(obj, key, out):
     return out
 
 
-def walmart_listings(query: str) -> list[tuple[str, float, str, bool | None]]:
+def _was_price(item: dict, price: float) -> float | None:
+    """Walmart's crossed-out "was"/list price for a search result, if it shows one."""
+    info = item.get("priceInfo") or {}
+    candidates = [info.get(k) for k in ("wasPrice", "listPrice", "strikethroughPrice", "originalPrice")]
+    for line in ((info.get("priceDetails") or {}).get("priceLines")) or []:
+        kind = str(line.get("lineType") or "").upper()
+        if any(w in kind for w in ("WAS", "STRIKE", "LIST", "ORIGINAL")):
+            candidates.append((line.get("values") or [{}])[0].get("value"))
+    for c in candidates:
+        if isinstance(c, dict):
+            c = c.get("price") or c.get("priceString") or c.get("value")
+        was = parse_price(c) if c not in (None, "") else None
+        if was and was > price:
+            return was
+    return None
+
+
+def walmart_items(query: str) -> list[dict]:
+    """Walmart search results: name, price, was (list price or None), url, in_stock, brand."""
     html = fetch(f"https://www.walmart.com/search?q={quote_plus(query)}")
     tag = BeautifulSoup(html, "html.parser").find("script", id="__NEXT_DATA__")
     if not tag:
         raise RuntimeError("search results not found on page")
     data = json.loads(tag.string or "{}")
-    listings = []
+    items = []
     for stack in _find_all(data, "itemStacks", []):
         for group in stack if isinstance(stack, list) else [stack]:
             for item in (group or {}).get("items", []) or []:
@@ -57,12 +75,21 @@ def walmart_listings(query: str) -> list[tuple[str, float, str, bool | None]]:
                             price = parse_price((line.get("values") or [{}])[0].get("value"))
                             break
                 if price is None:
+                    price = parse_price((item.get("priceInfo") or {}).get("linePrice"))
+                if price is None:
                     continue
                 url = "https://www.walmart.com" + (item.get("canonicalUrl") or "").split("?")[0]
                 status = (item.get("availabilityStatusV2") or {}).get("value")
-                stock = None if status is None else status == "IN_STOCK"
-                listings.append((item["name"], price, url, stock))
-    return listings
+                items.append({
+                    "name": item["name"], "price": price, "was": _was_price(item, price), "url": url,
+                    "in_stock": None if status is None else status == "IN_STOCK",
+                    "brand": item.get("brand"), "raw_price_info": item.get("priceInfo"),
+                })
+    return items
+
+
+def walmart_listings(query: str) -> list[tuple[str, float, str, bool | None]]:
+    return [(i["name"], i["price"], i["url"], i["in_stock"]) for i in walmart_items(query)]
 
 
 def target_listings(query: str) -> list[tuple[str, float, str, bool | None]]:

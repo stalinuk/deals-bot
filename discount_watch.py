@@ -9,6 +9,7 @@ Posts that say only "up to 50% off" are skipped (no real price for one product).
 """
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -224,4 +225,55 @@ def find_category_deals(cfg: dict) -> list[DiscountDeal]:
             pct = discount_percent(d.title, d.price)
             if pct is not None and pct >= min_pct:
                 result.append(DiscountDeal(d.id, d.title, d.link, d.price, pct))
+    return result
+
+
+# ---------- Brand watch directly on Walmart (not only Slickdeals) ----------
+
+WALMART_QUERIES = ["apple watch", "airpods", "ipad", "macbook", "iphone", "apple pencil",
+                   "airtag", "apple tv", "homepod", "imac"]
+walmart_debug = ""  # why nothing matched, shown in the log
+
+
+def find_walmart_deals(cfg: dict) -> list[DiscountDeal]:
+    """Brand products in Walmart search results whose price is >= min_discount% below the
+    crossed-out "was" price Walmart shows, e.g. Apple Watch Series 11 $124.75 (was $499)."""
+    import store_search  # local import: store_search imports scrapers too
+
+    min_pct = int(cfg.get("min_discount", 50))
+    brand = str(cfg.get("brand", "Apple")).lower()
+    global last_scanned, walmart_debug
+    last_scanned = 0
+    seen, result, errors, with_was, sample = set(), [], [], 0, None
+    for query in cfg.get("walmart_queries") or WALMART_QUERIES:
+        try:
+            items = store_search.walmart_items(query)
+        except Exception as exc:
+            errors.append(f"{query}: {type(exc).__name__}: {str(exc)[:80]}")
+            continue
+        for it in items:
+            if it["url"] in seen:
+                continue
+            seen.add(it["url"])
+            last_scanned += 1
+            if it["was"]:
+                with_was += 1
+            elif sample is None and it["raw_price_info"]:
+                sample = it["raw_price_info"]
+            if it["brand"] and str(it["brand"]).lower() != brand:
+                continue  # third-party bands, cases, chargers ...
+            if not is_brand_product(it["name"]) or it["in_stock"] is False or not it["was"]:
+                continue
+            pct = round((1 - it["price"] / it["was"]) * 100)
+            if pct >= min_pct:
+                title = f"{it['name'][:110]} - Walmart ${it['price']:,.2f} (was ${it['was']:,.2f})"
+                # id includes the price, so a further drop alerts again
+                result.append(DiscountDeal(f"{it['url']}|{it['price']}", title, it["url"], it["price"], pct))
+    walmart_debug = f"{with_was} listing(s) showed a was-price"
+    if errors:
+        walmart_debug += f"; {len(errors)} search(es) failed: {errors[0]}"
+        if len(errors) == len(cfg.get("walmart_queries") or WALMART_QUERIES):
+            raise RuntimeError(walmart_debug)
+    if last_scanned and not with_was and sample:
+        walmart_debug += f"; sample priceInfo: {json.dumps(sample)[:300]}"
     return result
