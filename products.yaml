@@ -12,6 +12,12 @@ products:
     search: Orville Redenbacher popcorn kernels 8 lb
     keywords: orville 8                      # titles vary: "Popcorn Kernels, 8 lb" / "Popping Corn, 8 lbs"
     exclude: [microwave, count, pack, oz, refurbished, renewed, used, open box]
+  - name: Apple Watch Series 11 GPS + Cellular 42mm
+    target_price: 199.99                     # alert when under $200
+    search: Apple Watch Series 11 GPS Cellular 42mm
+    keywords: watch series 11 cellular 42mm  # any color
+    stores:
+      - https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-Cellular-42mm-Jet-Black-Aluminum-Case-with-Black-Sport-Band-M-L/17781321311
   - name: Popcorn Maker 8 cup
     target_price: 19.99                      # alert when under $20
     min_valid_price: 5                       # cheap makers are fine (default would skip under $10)
