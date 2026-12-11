@@ -25,3 +25,15 @@ https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-w
 
 # Apple Watch Series 11, GPS, 46mm, Rose Gold / Light Blush, S/M
 https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-with-Purple-Fog-Sport-Band-S-M/17777769544 200
+
+# Apple Watch Series 11, GPS, 46mm, Jet Black, S/M
+https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-with-Purple-Fog-Sport-Band-S-M/17761623812 200
+
+# Apple Watch Series 11, GPS, 46mm, Jet Black, M/L
+https://www.walmart.com/ip/Apple-Watch-Series-11-GPS-42mm-Silver-Aluminum-Case-with-Purple-Fog-Sport-Band-S-M/17814852198 200
+
+# Apple AirPods Pro 3 at Walmart
+https://www.walmart.com/ip/AirPods-Pro-3/17835006350 75
+
+# Amazon item B0CD1JTBSC, sold by Amazon (Amazon often blocks the bot)
+https://www.amazon.com/dp/B0CD1JTBSC?smid=ATVPDKIKX0DER&th=1 200
