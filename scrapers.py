@@ -303,9 +303,16 @@ def walmart(soup: BeautifulSoup, html: str):
     for part in ("props", "pageProps", "initialData", "data", "product"):
         node = node.get(part) if isinstance(node, dict) else None
     product = node or _find_key(data, "product") or {}
-    price_info = _find_key(product, "priceInfo") or _find_key(data, "priceInfo") or {}
+    price_info = (node.get("priceInfo") if node else _find_key(data, "priceInfo")) or {}
     current = price_info.get("currentPrice") if isinstance(price_info, dict) else None
     price = parse_price(current.get("price")) if isinstance(current, dict) else None
+    if price is None and node:
+        # currentPrice is sometimes missing; the item then still has "Now $679.00"
+        own = node.get("priceInfo") or {}
+        price = parse_price(own.get("priceReducedDisplay"))
+        if price is None:
+            # never fall back to other prices on the page - they belong to other products
+            raise RuntimeError("Walmart shows no price for this item right now")
     if price is None:
         return None
     status = product.get("availabilityStatus") if isinstance(product, dict) else None
