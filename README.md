@@ -3,7 +3,7 @@
 Watches product prices at Amazon, Walmart, Target, Best Buy, Costco, Home Depot, Lowe's,
 Walgreens (or any other store) and sends a push notification to your phone through
 **ntfy** when the price drops to your target or lower. It runs on GitHub Actions every
-hour, so your laptop can stay off.
+2 hours, so your laptop can stay off.
 
 ```
 products.yaml  ->  bot.py checks every store URL  ->  price <= target?  ->  ntfy push to phone
@@ -50,7 +50,7 @@ from two places:
   searches per product per week. Without the key, new products are still covered by the
   Walmart/Target name search and Slickdeals.
 
-Every hour, for each name, the bot also:
+Every 2 hours, for each name, the bot also:
 
 - **Searches Walmart and Target** by name and takes the lowest price on a listing that
   really matches. Every word of your product name has to be in the listing title.
@@ -71,11 +71,11 @@ To check your links without sending anything:
 python bot.py --dry-run
 ```
 
-## 3. Put it on GitHub (runs every hour, laptop off)
+## 3. Put it on GitHub (runs every 2 hours, laptop off)
 
 1. Create a **public** GitHub repository and upload this folder, including `.github/`.
    - On public repos, GitHub Actions minutes are free and unlimited. A private repo
-     gets 2,000 free minutes a month, and an hourly check uses at least 720
+     gets 2,000 free minutes a month, and a check every 2 hours uses at least 360
      (each run is billed as at least 1 minute).
    - Your ntfy topic is kept as a secret, not in the code, so a public repo is safe.
 2. In the repo, go to **Settings → Secrets and variables → Actions → New repository secret**:
@@ -86,7 +86,7 @@ python bot.py --dry-run
      links automatically for new products)
    - `NTFY_TOKEN` = only if you use a private or self-hosted ntfy server with logins
 3. Go to **Actions → Deal checker → Run workflow** to start one run right away, and check
-   the log. After that it runs by itself every hour.
+   the log. After that it runs by itself every 2 hours.
 
 To change products later, edit `products.yaml` on GitHub (the pencil icon) and commit.
 The next run uses the new settings.
@@ -102,7 +102,7 @@ card" aren't counted as the price. Turn it on per product with the `slickdeals:`
 
 ### Apple 50%+ off at Walmart
 
-The "any Apple product 50% off" watch also searches **Walmart directly** every hour
+The "any Apple product 50% off" watch also searches **Walmart directly** every 2 hours
 (Apple Watch, AirPods, iPad, MacBook, iPhone, Apple Pencil, AirTag, Apple TV, HomePod, iMac).
 When a new Apple listing's price is at least 50% below the crossed-out "was" price Walmart shows,
 e.g. "Now $124.75, was $499.00", you get a push with a button to open it. Third-party
@@ -131,7 +131,7 @@ Each post alerts you only once. To watch another category, add another `- name:`
 | Same deal is still on | No repeats. You get one reminder every `realert_hours` (12 by default) |
 | Price drops even lower | New alert right away |
 | Price goes back up, then drops again | New alert |
-| A store fails 12 checks in a row (about 12 hours) | One low-priority warning so you know it is blocked |
+| A store fails 12 checks in a row (about 24 hours) | One low-priority warning so you know it is blocked |
 
 ## Things to know
 
@@ -167,4 +167,4 @@ python bot.py --loop 5
 - `matching.py`: decides whether a listing title is really your product
 - `slickdeals.py`: watches Slickdeals for new matching deal posts
 - `notifier.py`: sends the ntfy push
-- `.github/workflows/deals.yml`: the hourly GitHub Actions schedule
+- `.github/workflows/deals.yml`: the 2-hour GitHub Actions schedule

@@ -2,7 +2,7 @@ name: Deal checker
 
 on:
   schedule:
-    - cron: "17 * * * *"    # hourly, at :17 (GitHub may delay or skip scheduled runs)
+    - cron: "17 */2 * * *"  # every 2 hours, at :17 (GitHub may delay or skip scheduled runs)
   workflow_dispatch:         # lets you click "Run workflow" manually
     inputs:
       test_notify:

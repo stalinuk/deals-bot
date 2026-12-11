@@ -1,7 +1,7 @@
 # BACKEND FILE - you don't need to edit this.
 #
 # Direct store product links for the products in products.yaml, keyed by the
-# product name. The bot checks every link here every hour, in addition to
+# product name. The bot checks every link here every 2 hours, in addition to
 # searching Walmart/Target by name and watching Slickdeals.
 #
 # New products: if BRAVE_API_KEY is set, the bot finds links automatically and

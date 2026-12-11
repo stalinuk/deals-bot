@@ -43,8 +43,8 @@ settings:
   ntfy_server: https://ntfy.sh   # your topic name goes in the NTFY_TOPIC secret
   realert_hours: 12              # remind again about the same store price after 12 h (0 = never)
   notify_errors: true            # warn me if a store link keeps failing
-  error_alert_after: 12          # ...after 12 failed checks in a row (~12 h when run hourly)
-  search_stores: [Walmart, Target]   # stores searched by product name every hour
+  error_alert_after: 12          # ...after 12 failed checks in a row (~24 h when run every 2 hours)
+  search_stores: [Walmart, Target]   # stores searched by product name every 2 hours
 
   # Alert for ANY Apple product posted on Slickdeals at 50% off or more,
   # even if it isn't in your products list above.
@@ -52,7 +52,7 @@ settings:
     brand: Apple
     min_discount: 50                 # percent off
     queries: [Apple, AirPods, iPad, MacBook, iPhone]
-    walmart: true                    # also search Walmart directly every hour and alert when the
+    walmart: true                    # also search Walmart directly every 2 hours and alert when the
                                      # price is 50%+ below Walmart's crossed-out "was" price
 
   # Alert for ANY product in a category posted on Slickdeals at 50% off or more.
@@ -77,7 +77,7 @@ settings:
 
 
 # ---------------------------------------------------------------------------
-# ADVANCED (optional): also check exact store pages every hour.
+# ADVANCED (optional): also check exact store pages every 2 hours.
 # Use this long form instead of the one-line form for a product, e.g.:
 #
 # products:
